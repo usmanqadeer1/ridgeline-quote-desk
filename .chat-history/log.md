@@ -71,3 +71,9 @@
 - user_prompt: "no the whole pipeline.py"
 - assistant_response_summary: "Running quote_desk/pipeline.py directly as a file failed with 'attempted relative import with no known parent package' (only python -m quote_desk.pipeline worked). Added a guard at the top of pipeline.py: when run as __main__ without a package, put the repo root on sys.path and set __package__='quote_desk'. Verified python quote_desk/pipeline.py --help, running it from inside quote_desk/, python -m quote_desk, and a real run on rfq_01 with --no-llm (5 lines, 4 matched, 1 review)."
 - files_affected: "quote_desk/pipeline.py, outputs/rfq_01_email.json, outputs/extraction/rfq_01_email.json"
+
+---
+- timestamp: "2026-11-28T09:09:29Z"
+- user_prompt: "(pasted check_submission.py output) [...] PASS evaluation/results.json, PASS README.md, PASS Secrets. Result: 1 FAIL, 1 WARN. Fix every FAIL and run again. Zip written: ridgeline-quote-desk.zip (260 KB)"
+- assistant_response_summary: "Found the FAIL was 'Clean working tree': README.md (user's Visual Diagram artifact link), untracked docs/pipeline_diagram.md, the pipeline.py run-as-file fix, reworded notes in outputs/rfq_01 and outputs/extraction/rfq_01/rfq_02 from test runs (no part/qty/unit change, results.json still valid), plus this log (WARN). Scanned docs/pipeline_diagram.md with the checker's secret scanner (clean). User chose commit all + push; committed everything, pushed to origin/main and reran check_submission.py."
+- files_affected: "none (git commit and push only)"
