@@ -1,0 +1,38 @@
+{
+  "rfq_id": "rfq_04_handwritten",
+  "source_file": "rfq_04_handwritten.png",
+  "source_format": "image",
+  "company_as_written": null,
+  "contact_email": null,
+  "customer": {
+    "customer_id": null,
+    "customer_name": null,
+    "score": 0.0,
+    "matched_on": null
+  },
+  "non_item_rows": [],
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "[image RFQ rfq_04_handwritten.png: not extracted]",
+      "quantity": null,
+      "unit": null,
+      "part_number": null,
+      "description": "Not extracted",
+      "references_line": null,
+      "flags": [
+        "stub",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "Photo/scan RFQ: image reading is not implemented yet, so a specialist must key it in."
+      ]
+    }
+  ],
+  "model": null,
+  "document_flags": [
+    "stub",
+    "customer_not_found"
+  ]
+}

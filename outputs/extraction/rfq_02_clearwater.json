@@ -1,0 +1,90 @@
+{
+  "rfq_id": "rfq_02_clearwater",
+  "source_file": "rfq_02_clearwater.pdf",
+  "source_format": "pdf",
+  "company_as_written": "Clearwater Bottling Co.",
+  "contact_email": "kellis@clearwaterbottling.example",
+  "customer": {
+    "customer_id": "C1007",
+    "customer_name": "Clearwater Bottling Co.",
+    "score": 1.0,
+    "matched_on": "company"
+  },
+  "non_item_rows": [],
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "1 APX-BB-6206ZZ Ball bearing 6206 ZZ shielded 12 EA",
+      "quantity": 12,
+      "unit": "EA",
+      "part_number": "APX-BB-6206ZZ",
+      "description": "Ball bearing 6206 ZZ, shielded",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 2,
+      "as_written": "2 APX-VB-B55 V-belt B55 4 EA",
+      "quantity": 4,
+      "unit": "EA",
+      "part_number": "APX-VB-B55",
+      "description": "V-belt B55",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 3,
+      "as_written": "3 APX-HF-JIC08-90 JIC -08 x 1/2 NPT 90 elbow 25 EA",
+      "quantity": 25,
+      "unit": "EA",
+      "part_number": "APX-HF-JIC08-90",
+      "description": "JIC -08 x 1/2 NPT 90 degree elbow hydraulic fitting",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 4,
+      "as_written": "4 APX-FL-HE10 Hyd. return element 10 micron cellulose 6 EA",
+      "quantity": 6,
+      "unit": "EA",
+      "part_number": "APX-FL-HE10",
+      "description": "Hydraulic return filter element, 10 micron, cellulose",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 5,
+      "as_written": "5 APX-GL-A4-L Cut resistant glove A4, Large 12 PR",
+      "quantity": 12,
+      "unit": "PR",
+      "part_number": "APX-GL-A4-L",
+      "description": "Cut resistant gloves, ANSI cut level A4, size Large",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 6,
+      "as_written": "6 APX-BV-SS100 1\" ball valve, 316 SS, full port 3 EA",
+      "quantity": 3,
+      "unit": "EA",
+      "part_number": "APX-BV-SS100",
+      "description": "1\" ball valve, 316 stainless steel, full port",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "document_flags": []
+}

@@ -1,0 +1,23 @@
+{
+  "rfq_id": "rfq_04_handwritten",
+  "customer_id": null,
+  "customer_name": null,
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "[image RFQ rfq_04_handwritten.png: not extracted]",
+      "quantity": null,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": null,
+      "needs_review": true,
+      "flags": [
+        "stub",
+        "needs_human_review"
+      ],
+      "note": "Photo/scan RFQ: image reading is not implemented yet, so a specialist must key it in."
+    }
+  ],
+  "non_item_rows": []
+}

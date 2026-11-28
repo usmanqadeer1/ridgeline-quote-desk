@@ -1,0 +1,91 @@
+{
+  "rfq_id": "rfq_01_email",
+  "source_file": "rfq_01_email.txt",
+  "source_format": "email",
+  "company_as_written": "Mesa Fabrication",
+  "contact_email": "lortega@mesafab.example",
+  "customer": {
+    "customer_id": "C1003",
+    "customer_name": "Mesa Fabrication",
+    "score": 1.0,
+    "matched_on": "company"
+  },
+  "non_item_rows": [],
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "20 ea 6204-2RS bearings",
+      "quantity": 20,
+      "unit": "EA",
+      "part_number": null,
+      "description": "6204-2RS bearings",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 2,
+      "as_written": "10 A42 v-belts",
+      "quantity": 10,
+      "unit": null,
+      "part_number": null,
+      "description": "A42 v-belts",
+      "references_line": null,
+      "flags": [
+        "unit_missing"
+      ],
+      "needs_review": false,
+      "notes": [
+        "unit_missing: No unit of measure stated for the v-belts."
+      ]
+    },
+    {
+      "line": 3,
+      "as_written": "RL159429 x 3",
+      "quantity": 3,
+      "unit": null,
+      "part_number": "RL159429",
+      "description": "Item with Ridgeline part number RL159429; no description given in the document",
+      "references_line": null,
+      "flags": [
+        "unit_missing"
+      ],
+      "needs_review": false,
+      "notes": [
+        "unit_missing: No unit of measure stated for RL159429."
+      ]
+    },
+    {
+      "line": 4,
+      "as_written": "1/2-13 x 2\" grade 8 hex bolts, 2 boxes",
+      "quantity": 2,
+      "unit": "BX",
+      "part_number": null,
+      "description": "1/2-13 x 2\" grade 8 hex bolts",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 5,
+      "as_written": "Same grease cartridges as last order, 2 cases",
+      "quantity": 2,
+      "unit": "CS",
+      "part_number": null,
+      "description": "Grease cartridges",
+      "references_line": null,
+      "flags": [
+        "depends_on_external_info",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "depends_on_external_info: Grease type and spec depend on the customer's last order, which is not in the document."
+      ]
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "document_flags": []
+}

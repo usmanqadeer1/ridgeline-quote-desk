@@ -1,0 +1,120 @@
+{
+  "rfq_id": "rfq_03_tricounty",
+  "source_file": "rfq_03_tricounty.xlsx",
+  "source_format": "excel",
+  "company_as_written": "Tri-County Water District",
+  "contact_email": null,
+  "customer": {
+    "customer_id": "C1010",
+    "customer_name": "Tri-County Water District",
+    "score": 1.0,
+    "matched_on": "company"
+  },
+  "non_item_rows": [
+    "Deliver to Plant 2, 4100 County Rd 9. Dock closes 2pm."
+  ],
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "NF-220418 3/4 brass ball valve FP 15 EA",
+      "quantity": 15,
+      "unit": "EA",
+      "part_number": "NF-220418",
+      "description": "3/4 inch brass ball valve, full port",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 2,
+      "as_written": "NF-220420 1\" brass ball valve FP 10 EA",
+      "quantity": 10,
+      "unit": "EA",
+      "part_number": "NF-220420",
+      "description": "1 inch brass ball valve, full port",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 3,
+      "as_written": "same as above but 1/2\" 10 EA same spec as line 2",
+      "quantity": 10,
+      "unit": "EA",
+      "part_number": null,
+      "description": "1/2 inch brass ball valve, full port",
+      "references_line": 2,
+      "flags": [
+        "references_other_line"
+      ],
+      "needs_review": false,
+      "notes": [
+        "references_other_line: Copies spec from the 1\" brass ball valve line (line 2) with size changed to 1/2\"; no part number written."
+      ]
+    },
+    {
+      "line": 4,
+      "as_written": "NF-118203 2\" flange gasket 150# 40 EA",
+      "quantity": 40,
+      "unit": "EA",
+      "part_number": "NF-118203",
+      "description": "2 inch flange gasket, 150# class",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 5,
+      "as_written": "NF-118204 3\" flange gasket 150# 40 EA 1/16 thk",
+      "quantity": 40,
+      "unit": "EA",
+      "part_number": "NF-118204",
+      "description": "3 inch flange gasket, 150# class, 1/16 inch thick",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 6,
+      "as_written": "NF-310077 AW46 hyd oil 5 gal 6 PAIL",
+      "quantity": 6,
+      "unit": "PAIL",
+      "part_number": "NF-310077",
+      "description": "AW46 hydraulic oil, 5 gallon pail",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 7,
+      "as_written": "NF-505512 20x20x2 pleated filter MERV 8 4 CS cs of 12",
+      "quantity": 4,
+      "unit": "CS",
+      "part_number": "NF-505512",
+      "description": "20x20x2 pleated air filter, MERV 8, case of 12",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    },
+    {
+      "line": 8,
+      "as_written": "NF-999120 Chlorine residual test kit 2 EA if available",
+      "quantity": 2,
+      "unit": "EA",
+      "part_number": "NF-999120",
+      "description": "Chlorine residual test kit",
+      "references_line": null,
+      "flags": [],
+      "needs_review": false,
+      "notes": []
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "document_flags": []
+}

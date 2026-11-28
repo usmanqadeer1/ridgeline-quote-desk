@@ -1,0 +1,130 @@
+{
+  "rfq_id": "rfq_06_messy",
+  "source_file": "rfq_06_messy.txt",
+  "source_format": "email",
+  "company_as_written": "Granite Peak Mining",
+  "contact_email": "dispatch@granitepeakmining.example",
+  "customer": {
+    "customer_id": "C1008",
+    "customer_name": "Granite Peak Mining",
+    "score": 1.0,
+    "matched_on": "company"
+  },
+  "non_item_rows": [],
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "bolts 3/8 x 1 1/2 gr5 - 300 (we usually get boxes)",
+      "quantity": 300,
+      "unit": null,
+      "part_number": null,
+      "description": "Bolts, 3/8 x 1 1/2, grade 5",
+      "references_line": null,
+      "flags": [
+        "unit_ambiguous",
+        "item_ambiguous",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "unit_ambiguous: Quantity 300 is stated but customer says they usually buy boxes; confirm pieces or boxes.",
+        "item_ambiguous: Thread pitch, head type and finish are not stated."
+      ]
+    },
+    {
+      "line": 2,
+      "as_written": "nitrile gloves L - a few boxes",
+      "quantity": null,
+      "unit": "BX",
+      "part_number": null,
+      "description": "Nitrile gloves, size large",
+      "references_line": null,
+      "flags": [
+        "quantity_vague",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "quantity_vague: Quantity is given only as 'a few boxes'; confirm number of boxes."
+      ]
+    },
+    {
+      "line": 3,
+      "as_written": "NF-778812 x 4 (whatever you have thats equivalent)",
+      "quantity": 4,
+      "unit": null,
+      "part_number": "NF-778812",
+      "description": "Part NF-778812 or equivalent; item type not stated in the document",
+      "references_line": null,
+      "flags": [
+        "unit_missing",
+        "item_ambiguous",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "unit_missing: No unit of measure stated.",
+        "item_ambiguous: Only a part number is given with no description; customer accepts an equivalent, so the product must be identified."
+      ]
+    },
+    {
+      "line": 4,
+      "as_written": "6205 bearings sealed qty 24",
+      "quantity": 24,
+      "unit": null,
+      "part_number": null,
+      "description": "Bearings, 6205, sealed",
+      "references_line": null,
+      "flags": [
+        "unit_missing",
+        "item_ambiguous",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "unit_missing: No unit of measure stated.",
+        "item_ambiguous: Seal type (shielded vs rubber sealed, 2RS) is not specified."
+      ]
+    },
+    {
+      "line": 5,
+      "as_written": "forklift tires 18x7-8 x4",
+      "quantity": 4,
+      "unit": null,
+      "part_number": null,
+      "description": "Forklift tires, 18x7-8",
+      "references_line": null,
+      "flags": [
+        "unit_missing",
+        "item_ambiguous",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "unit_missing: No unit of measure stated.",
+        "item_ambiguous: Tire type (pneumatic, cushion, solid) is not specified."
+      ]
+    },
+    {
+      "line": 6,
+      "as_written": "o-rings 214 buna",
+      "quantity": null,
+      "unit": null,
+      "part_number": null,
+      "description": "O-rings, size 214, Buna-N (nitrile)",
+      "references_line": null,
+      "flags": [
+        "quantity_missing",
+        "unit_missing",
+        "needs_human_review"
+      ],
+      "needs_review": true,
+      "notes": [
+        "quantity_missing: No quantity stated; 214 is the O-ring dash size.",
+        "unit_missing: No unit of measure stated."
+      ]
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "document_flags": []
+}
