@@ -47,3 +47,27 @@
 - user_prompt: "is our pipeline complete now. if yes write readme file in following format # Ridgeline Quote Desk ## Repository ## How to Run ## Approach ## Evaluation ## Production"
 - assistant_response_summary: "Answered: functionally complete (extraction, matching, review rule, pipeline, evaluation), with known gaps: rfq_04 photo is a stub (allowed by the checker), only the anthropic backend is implemented, no pytest suite. Wrote README.md with only the six required level-1/2 headings (### subsections): Repository (GitHub URL + module table), How to Run (venv, .env settings, python -m quote_desk, evaluation/evaluate.py), Approach (readers, extraction + code checks, matching cascade with confidence table, review rule, constraint guardrails), Evaluation (19 lines: 1.0/1.0/1.0, review rate 0.158, 0 unreviewed wrong lines, threshold sweep, planted-error check, limits), Production (mermaid flowchart, shadow-mode rollout, US residency, about $0.02/RFQ cost from measured tokens, monitoring, feedback loop into the cross-reference, next steps). Added optional LLM_EFFORT and CUSTOMER_MATCH_THRESHOLD names to .env.example. check_submission: README PASS, all outputs PASS, Secrets PASS; remaining FAILs are git-only (uncommitted changes, results.json untracked, 1 unpushed commit)."
 - files_affected: "README.md, .env.example"
+
+---
+- timestamp: "2026-11-28T08:44:28Z"
+- user_prompt: "u now read the code and for production make a mermain diagram from RFQ intake to speciailist approval detailing every constraint and every little information in our pipeline to explain the client how we have developed the pipeline."
+- assistant_response_summary: "Read readers, extraction, llm, customers, catalog, matching, review, pipeline and config. Wrote docs/pipeline_diagram.md for the client: an overview flowchart plus a full 230-line Mermaid flowchart in 10 stages (intake, reader per format, Claude extraction with prompt rules and retry, grounding checks, customer lookup at 85, matching cascade RL 1.00 / cross-reference 0.95 with penalties / description search / Claude top-10, replacement and unit conversion, review rule at 0.80, outputs and pipeline_error, specialist review with feedback into cross_reference). Production-only parts (intake queue, review screen, ERP) drawn dashed as planned. Added tables of every threshold, fixed constraints (US inference, no prices, no invented values) and the flag glossary. Both diagrams validated with the mermaid 11 parser. Also published it as a private artifact page: https://claude.ai/artifact/7QwsNiePegxGwRaV7Wftwo"
+- files_affected: "docs/pipeline_diagram.md"
+
+---
+- timestamp: "2026-11-28T08:44:53Z"
+- user_prompt: "Rough cost and latency per RFQ."
+- assistant_response_summary: "Measured with a scratchpad script wrapping the Claude client (pipeline output written to scratchpad, outputs/ untouched). Per RFQ: one extraction call of ~3.8-4.3k input / 0.5-1.0k output tokens, 3.4-6.6 s; each LLM matching fallback ~1.3k in / 80 out, ~1.6 s; code matching negligible. Cost at Sonnet 5.5 list price ($2/$10 per MTok) x1.1 for US inference: $0.014-0.030 per RFQ, mean $0.020; latency 3.4-11.5 s, mean 6.2 s (rfq_06 slowest with 3 sequential fallbacks). About $8/week for 400 RFQs. All calls reported geo=us. Suggested levers: parallel fallback calls, prompt caching of the system prompt, batch API if latency does not matter."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-28T08:54:07Z"
+- user_prompt: "how to run pipeline"
+- assistant_response_summary: "Explained running the pipeline from the repo root: activate .venv, make sure .env has LLM_PROVIDER=anthropic, LLM_MODEL=claude-sonnet-5-5, ANTHROPIC_API_KEY=***, MATCH_CONFIDENCE_THRESHOLD=0.8; then python -m quote_desk (all RFQs), python -m quote_desk <file> (selected), --no-llm, --out; outputs go to outputs/<rfq_id>.json and outputs/extraction/; then python evaluation/evaluate.py; debug entry points run_extraction --text-only and run_matching."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-28T08:55:54Z"
+- user_prompt: "no the whole pipeline.py"
+- assistant_response_summary: "Running quote_desk/pipeline.py directly as a file failed with 'attempted relative import with no known parent package' (only python -m quote_desk.pipeline worked). Added a guard at the top of pipeline.py: when run as __main__ without a package, put the repo root on sys.path and set __package__='quote_desk'. Verified python quote_desk/pipeline.py --help, running it from inside quote_desk/, python -m quote_desk, and a real run on rfq_01 with --no-llm (5 lines, 4 matched, 1 review)."
+- files_affected: "quote_desk/pipeline.py, outputs/rfq_01_email.json, outputs/extraction/rfq_01_email.json"

@@ -30,14 +30,14 @@
       "quantity": 10,
       "unit": null,
       "part_number": null,
-      "description": "A42 v-belts",
+      "description": "A42 V-belts",
       "references_line": null,
       "flags": [
         "unit_missing"
       ],
       "needs_review": false,
       "notes": [
-        "unit_missing: No unit of measure stated for the v-belts."
+        "unit_missing: No unit of measure stated for the V-belts."
       ]
     },
     {
@@ -46,7 +46,7 @@
       "quantity": 3,
       "unit": null,
       "part_number": "RL159429",
-      "description": "Item with Ridgeline part number RL159429; no description given",
+      "description": "Item with Ridgeline part number RL159429, no description given",
       "references_line": null,
       "flags": [
         "unit_missing"
@@ -62,7 +62,7 @@
       "quantity": 2,
       "unit": "BX",
       "part_number": null,
-      "description": "1/2-13 x 2\" grade 8 hex bolts",
+      "description": "Hex bolts, 1/2-13 x 2 inch, grade 8",
       "references_line": null,
       "flags": [],
       "needs_review": false,
@@ -74,7 +74,7 @@
       "quantity": 2,
       "unit": "CS",
       "part_number": null,
-      "description": "Grease cartridges",
+      "description": "Grease cartridges (same as last order)",
       "references_line": null,
       "flags": [
         "depends_on_external_info",
@@ -82,7 +82,7 @@
       ],
       "needs_review": true,
       "notes": [
-        "depends_on_external_info: Refers to the grease cartridges from the last order; the product is not specified in this document."
+        "depends_on_external_info: Refers to the last order; grease type and brand are not stated in this document."
       ]
     }
   ],

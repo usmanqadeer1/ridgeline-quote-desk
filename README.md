@@ -198,6 +198,9 @@ flowchart LR
   half-maintained sheet instead of relying on memory.
 - **Failure handling.** One RFQ failing never stops the batch: it becomes a one-line draft flagged
   `pipeline_error` for manual entry. Refusals and truncated replies are errors, never empty results.
+  
+### Visual Diagram
+https://claude.ai/artifact/7QwsNiePegxGwRaV7Wftwo
 
 ### Next steps
 

@@ -1,6 +1,7 @@
 """End-to-end pipeline: RFQ file -> text -> extracted lines -> matched draft quote in outputs/.
 
     python -m quote_desk                          # every file in rfqs/
+    python quote_desk/pipeline.py                 # same thing, running this file directly
     python -m quote_desk rfqs/rfq_01_email.txt    # selected files
     python -m quote_desk --no-llm                 # code-only matching (extraction still uses Claude)
 
@@ -18,6 +19,12 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+
+if __name__ == "__main__" and not __package__:
+    # Run as a file (python quote_desk/pipeline.py, or the editor's Run button): make the
+    # package importable so the relative imports below work.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    __package__ = "quote_desk"
 
 from .config import OUTPUT_DIR, RFQ_DIR, get_settings, setup_logging
 from .extraction import extract_rfq
