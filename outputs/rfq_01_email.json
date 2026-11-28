@@ -24,10 +24,8 @@
       "match_method": "description",
       "confidence": 0.9,
       "needs_review": false,
-      "flags": [
-        "unit_missing"
-      ],
-      "note": "unit_missing: No unit of measure stated for the v-belts."
+      "flags": [],
+      "note": null
     },
     {
       "line": 3,
@@ -38,10 +36,8 @@
       "match_method": "ridgeline_part_number",
       "confidence": 1.0,
       "needs_review": false,
-      "flags": [
-        "unit_missing"
-      ],
-      "note": "unit_missing: No unit of measure stated for RL159429."
+      "flags": [],
+      "note": null
     },
     {
       "line": 4,
@@ -68,7 +64,7 @@
         "depends_on_external_info",
         "needs_human_review"
       ],
-      "note": "depends_on_external_info: Grease type and spec depend on the customer's last order, which is not in the document."
+      "note": "Refers to the grease cartridges from the last order; the product is not specified in this document."
     }
   ],
   "non_item_rows": []

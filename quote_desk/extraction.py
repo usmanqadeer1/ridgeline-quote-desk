@@ -36,8 +36,8 @@ copy {EMPTY_CELL} into any field.
 How to fill each line:
 1. One line per requested item, in document order. Do not merge, split or skip items, even unclear ones: \
 an unclear item is still returned, with issues.
-2. as_written: the item's text copied exactly. For a table or spreadsheet row, join the row's non-empty \
-cells with one space.
+2. as_written: the item's text copied exactly, without a leading list bullet. For a table or spreadsheet \
+row, join the row's non-empty cells with one space, leaving out a column that only numbers the lines.
 3. quantity: only a number the customer explicitly states for this item. If the quantity is missing, give \
 null with issue quantity_missing. If it is vague ("a few", "some", "a couple of boxes", "the usual \
 amount", a range), give null with issue quantity_vague. Numbers that are sizes, dash numbers, thread \
@@ -126,10 +126,15 @@ def _numbers_in(text: str) -> set[float]:
     return found
 
 
+_BULLET_RE = re.compile(r"^(?:[-*•·>]+|\d{1,3}[.)])\s+")
+
+
 def _clean_cells(text: str) -> str:
-    """Drop the reader's cell markers ("<empty>", " | ") from text the model copied out of a table row."""
+    """Drop the reader's cell markers ("<empty>", " | ") and a leading list bullet ("- ", "* ", "1.")
+    from text the model copied out of the document."""
     text = text.replace(EMPTY_CELL, " ").replace(" | ", " ")
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    return _BULLET_RE.sub("", text)
 
 
 def _in_document(snippet: str, doc_norm: str) -> bool:
@@ -168,7 +173,7 @@ def _validate_line(index: int, raw: LLMLine, n_lines: int, doc_norm: str, doc_sq
         review = True
     elif _coverage(as_written, doc_tokens) < 0.9:
         flags.append("as_written_not_in_document")
-        notes.append("as_written: text not found in the document; check the line against the original.")
+        notes.append("as_written_not_in_document: Line text not found in the document; check the line against the original.")
         review = True
 
     # Part number must appear in the document AND on this line's own text.
@@ -176,11 +181,11 @@ def _validate_line(index: int, raw: LLMLine, n_lines: int, doc_norm: str, doc_sq
     if part_number:
         pn = _squash(part_number)
         if not pn or pn not in doc_squash:
-            notes.append(f"part_number: {part_number!r} does not appear in the document, dropped.")
+            notes.append(f"part_number_not_in_document: Part number {part_number!r} is not in the document; dropped.")
             flags.append("part_number_not_in_document")
             part_number, review = None, True
         elif pn not in _squash(as_written):
-            notes.append(f"part_number: {part_number!r} is not written on this line, dropped.")
+            notes.append(f"part_number_not_on_line: Part number {part_number!r} belongs to another line; dropped.")
             flags.append("part_number_not_on_line")
             part_number, review = None, True
 
@@ -190,21 +195,21 @@ def _validate_line(index: int, raw: LLMLine, n_lines: int, doc_norm: str, doc_sq
         source = raw.quantity_source or ""
         evidence = source if source and _in_document(source, doc_norm) else as_written
         if quantity <= 0 or quantity not in _numbers_in(evidence):
-            notes.append(f"quantity: {quantity:g} is not stated in the document, dropped.")
+            notes.append(f"quantity_not_in_document: Quantity {quantity:g} is not in the document; dropped.")
             flags.append("quantity_not_in_document")
             quantity, review = None, True
         elif float(quantity).is_integer():
             quantity = int(quantity)
     if quantity is None and not ({"quantity_missing", "quantity_vague", "quantity_not_in_document"} & set(flags)):
         flags.append("quantity_missing")
-        notes.append("quantity_missing: no quantity stated.")
+        notes.append("quantity_missing: No quantity stated.")
         review = True
 
     unit = raw.unit.strip().upper() if raw.unit and raw.unit.strip() else None
 
     references_line = raw.references_line
     if references_line is not None and not (1 <= references_line <= n_lines and references_line != index):
-        notes.append(f"references_line: {references_line} is not another line of this RFQ, dropped.")
+        notes.append(f"invalid_line_reference: Reference to line {references_line} is not valid; dropped.")
         flags.append("invalid_line_reference")
         references_line = None
         review = True

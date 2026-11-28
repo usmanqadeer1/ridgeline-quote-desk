@@ -18,17 +18,19 @@
       "quantity": 300,
       "unit": null,
       "part_number": null,
-      "description": "Bolts, 3/8 x 1 1/2, grade 5",
+      "description": "Bolts, 3/8 x 1-1/2, grade 5",
       "references_line": null,
       "flags": [
         "unit_ambiguous",
+        "unit_missing",
         "item_ambiguous",
         "needs_human_review"
       ],
       "needs_review": true,
       "notes": [
-        "unit_ambiguous: Quantity 300 is stated but customer says they usually buy boxes; confirm pieces or boxes.",
-        "item_ambiguous: Thread pitch, head type and finish are not stated."
+        "unit_ambiguous: Quantity 300 stated but customer says they usually buy boxes; confirm whether pieces or boxes.",
+        "unit_missing: No explicit unit stated for the 300 bolts.",
+        "item_ambiguous: Bolt type (hex cap screw, thread pitch, finish) not specified."
       ]
     },
     {
@@ -45,7 +47,7 @@
       ],
       "needs_review": true,
       "notes": [
-        "quantity_vague: Quantity is given only as 'a few boxes'; confirm number of boxes."
+        "quantity_vague: Quantity given only as 'a few boxes'; confirm number of boxes."
       ]
     },
     {
@@ -54,7 +56,7 @@
       "quantity": 4,
       "unit": null,
       "part_number": "NF-778812",
-      "description": "Part NF-778812 or equivalent; item type not stated in the document",
+      "description": "Item with part number NF-778812; equivalent acceptable",
       "references_line": null,
       "flags": [
         "unit_missing",
@@ -63,8 +65,8 @@
       ],
       "needs_review": true,
       "notes": [
-        "unit_missing: No unit of measure stated.",
-        "item_ambiguous: Only a part number is given with no description; customer accepts an equivalent, so the product must be identified."
+        "unit_missing: No unit stated for quantity 4.",
+        "item_ambiguous: Only a part number is given with no description; customer accepts an equivalent, so the item type must be confirmed."
       ]
     },
     {
@@ -82,8 +84,8 @@
       ],
       "needs_review": true,
       "notes": [
-        "unit_missing: No unit of measure stated.",
-        "item_ambiguous: Seal type (shielded vs rubber sealed, 2RS) is not specified."
+        "unit_missing: No unit stated for quantity 24.",
+        "item_ambiguous: Seal type (2RS rubber vs ZZ shield) not specified."
       ]
     },
     {
@@ -101,8 +103,8 @@
       ],
       "needs_review": true,
       "notes": [
-        "unit_missing: No unit of measure stated.",
-        "item_ambiguous: Tire type (pneumatic, cushion, solid) is not specified."
+        "unit_missing: No unit stated for quantity 4.",
+        "item_ambiguous: Tire type (pneumatic, cushion, solid) not specified."
       ]
     },
     {
@@ -111,7 +113,7 @@
       "quantity": null,
       "unit": null,
       "part_number": null,
-      "description": "O-rings, size 214, Buna-N (nitrile)",
+      "description": "O-rings, size 214, Buna (nitrile)",
       "references_line": null,
       "flags": [
         "quantity_missing",
@@ -120,8 +122,8 @@
       ],
       "needs_review": true,
       "notes": [
-        "quantity_missing: No quantity stated; 214 is the O-ring dash size.",
-        "unit_missing: No unit of measure stated."
+        "quantity_missing: No quantity stated; 214 is the O-ring size, not a quantity.",
+        "unit_missing: No unit stated."
       ]
     }
   ],

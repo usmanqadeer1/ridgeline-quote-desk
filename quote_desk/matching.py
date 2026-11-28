@@ -30,6 +30,7 @@ from .catalog import (CrossRef, Product, catalog_vocabulary, is_size_token, load
                       pack_size, resolve_replacement, searchable_products, tokens)
 from .config import get_settings
 from .llm import LLMError, structured_call
+from .review import finalize, parse_keyed
 from .schemas import ExtractedLine, ExtractedRFQ, QuoteDraft, QuoteLine
 
 log = logging.getLogger(__name__)
@@ -42,12 +43,6 @@ ITEM_UNKNOWN_FLAGS = {"depends_on_external_info", "illegible_or_unclear", "as_wr
 # The RFQ leaves a spec open: a match is only a suggestion, capped below the review threshold.
 ITEM_VAGUE_FLAGS = {"item_ambiguous"}
 ITEM_VAGUE_CAP = 0.6
-# Matching flags that always need a specialist.
-REVIEW_FLAGS = {
-    "not_carried", "ambiguous_match", "no_match", "no_usable_description", "xref_conflict",
-    "xref_size_mismatch", "xref_target_missing", "discontinued_no_replacement", "unit_mismatch",
-    "unit_conversion_not_exact", "llm_invalid_choice", "llm_error", "unknown_ridgeline_part",
-}
 
 XREF_BASE = 0.95
 LLM_CONFIDENCE = {"high": 0.8, "medium": 0.65, "low": 0.5}
@@ -63,8 +58,16 @@ class Match:
     method: str | None = None
     confidence: float | None = None
     flags: list[str] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
-    trace: list[str] = field(default_factory=list)   # how the line was matched, step by step
+    details: dict[str, str] = field(default_factory=dict)   # flag -> one-sentence explanation
+    info: list[str] = field(default_factory=list)           # facts for the note that need no action
+    conf_reasons: list[str] = field(default_factory=list)   # why confidence is below 1.0
+    trace: list[str] = field(default_factory=list)          # how the line was matched, step by step
+
+    def flag(self, name: str, detail: str | None = None) -> None:
+        if name not in self.flags:
+            self.flags.append(name)
+        if detail and name not in self.details:
+            self.details[name] = detail
 
 
 # --------------------------------------------------------------------------
@@ -151,8 +154,13 @@ def match_by_description(line: ExtractedLine, ranked: list[Scored], m: Match) ->
         return False
     if sizes:
         conf = min(0.9, 0.65 + 0.25 * top.coverage) - (0.05 if margin < 0.25 else 0.0)
+        if top.coverage < 1:
+            m.conf_reasons.append(f"description matches {top.coverage:.0%} of the words")
+        if margin < 0.25:
+            m.conf_reasons.append(f"close runner-up {runner.product.part_number}")
     else:  # no size on the line: weaker evidence, always below the review threshold
         conf = min(0.75, 0.5 + 0.25 * top.coverage)
+        m.conf_reasons.append("matched on words only, the line states no size")
     m.part_number, m.method, m.confidence = top.product.part_number, "description", round(conf, 2)
     m.trace.append(f"description: {top.product.part_number} sizes {sizes} all present, coverage {top.coverage:.2f}, "
                    f"lead {margin:.2f} -> {m.confidence}")
@@ -167,30 +175,32 @@ def _xref_confidence(ref: CrossRef, line: ExtractedLine, target: Product, m: Mat
     conf = XREF_BASE
     note = ref.notes.lower()
     if note:
+        detail = f"Cross-reference sheet says \"{ref.notes}\" for {ref.competitor_part_number} -> {target.part_number}."
         if "close sub" in note:
             conf -= 0.2
-            m.flags.append("xref_close_substitute")
+            m.flag("xref_close_substitute", detail + " It is a substitute, not an equivalent; tell the customer.")
         elif "pkg qty" in note or "package" in note:
             conf -= 0.2
-            m.flags.append("xref_pkg_qty_differs")
+            m.flag("xref_pkg_qty_differs", detail + " Check the quantity per package.")
         else:
             conf -= 0.1
-            m.flags.append("xref_note")
-        m.notes.append(f"Cross-reference note: \"{ref.notes}\".")
+            m.flag("xref_note", detail)
+        m.conf_reasons.append(f"cross-reference note \"{ref.notes}\"")
     if ref.last_verified is None:
         conf -= 0.05
-        m.notes.append("Cross-reference row was never verified.")
+        m.conf_reasons.append("cross-reference row never verified")
     elif (date.today() - ref.last_verified).days > 3 * 365:
         conf -= 0.05
-        m.notes.append(f"Cross-reference last verified {ref.last_verified.isoformat()} (over 3 years ago).")
+        m.conf_reasons.append(f"cross-reference last verified {ref.last_verified.isoformat()}")
     # The line's own sizes must agree with the catalog item the sheet points to.
     sizes, _ = _line_query(line)
-    cand_tokens, cand_sq = _product_tokens(target.part_number)
-    missing = [s for s in sizes if not _has_size(s, cand_tokens, cand_sq)]
+    cand_tokens, cand_joined = _product_tokens(target.part_number)
+    missing = [s for s in sizes if not _has_size(s, cand_tokens, cand_joined)]
     if missing:
         conf -= 0.3
-        m.flags.append("xref_size_mismatch")
-        m.notes.append(f"Sizes {missing} on the RFQ line are not in {target.part_number} ({target.description}).")
+        m.flag("xref_size_mismatch", f"Cross-reference points to {target.part_number} ({target.description}), "
+                                     f"which does not match the RFQ's size {', '.join(missing)}.")
+        m.conf_reasons.append("sizes disagree with the cross-reference target")
     return round(max(conf, 0.1), 2)
 
 
@@ -204,30 +214,26 @@ def match_by_cross_reference(line: ExtractedLine, m: Match) -> bool:
     products = load_products()
     targets = [r for r in refs if r.ridgeline_part_number in products]
     if len(targets) < len(refs):
-        m.flags.append("xref_target_missing")
-        m.notes.append("A cross-reference row points to a part number that is not in the catalog.")
+        m.flag("xref_target_missing", f"Cross-reference for {line.part_number} points to a part number "
+                                      "that is not in the catalog.")
     if not targets:
         m.trace.append("cross-reference: every target is missing from the catalog")
         return False
 
     if len({r.ridgeline_part_number for r in targets}) > 1:
-        # Duplicate rows that disagree: let the line's description decide, if it can.
+        # Duplicate rows that disagree: let the line's sizes decide, if they can.
         options = ", ".join(r.ridgeline_part_number for r in targets)
         sizes, _ = _line_query(line)
-        fits = []
-        for r in targets:
-            ct, cs = _product_tokens(r.ridgeline_part_number)
-            if sizes and all(_has_size(s, ct, cs) for s in sizes):
-                fits.append(r)
-        m.flags.append("xref_conflict")
+        fits = [r for r in targets
+                if sizes and all(_has_size(s, *_product_tokens(r.ridgeline_part_number)) for s in sizes)]
         if len(fits) != 1:
-            m.notes.append(f"Cross-reference has conflicting rows for {line.part_number}: {options}.")
+            m.flag("xref_conflict", f"Cross-reference has conflicting rows for {line.part_number} ({options}).")
             m.trace.append(f"cross-reference: conflicting rows {options}, description cannot decide")
             return False
-        m.notes.append(f"Cross-reference has conflicting rows ({options}); the line's sizes fit "
-                       f"{fits[0].ridgeline_part_number}.")
-        ref = fits[0]
-        conf_cap = 0.7
+        m.flag("xref_conflict", f"Cross-reference has conflicting rows for {line.part_number} ({options}); "
+                                f"the RFQ's sizes fit {fits[0].ridgeline_part_number}.")
+        m.conf_reasons.append("conflicting cross-reference rows")
+        ref, conf_cap = fits[0], 0.7
     else:
         ref, conf_cap = targets[0], 1.0
 
@@ -253,7 +259,10 @@ tells them apart is missing). Do not pick one.
 - not_carried: no candidate is the same product. A similar item with a different size, rating, material \
 or type is not a match; say not_carried.
 Answer only with a part number from the candidate list, or null. certainty is high only when the request \
-states enough to rule out every other candidate. reason: one sentence for the quote specialist."""
+states enough to rule out every other candidate.
+reason: one short sentence (under 25 words) a quote specialist can act on, about the requested item: for \
+match, what identifies it; for ambiguous, which spec is missing and which items it is between; for \
+not_carried, that Ridgeline does not stock this kind of item. Never describe or count the candidate list."""
 
 
 def match_by_llm(line: ExtractedLine, ranked: list[Scored], m: Match) -> bool:
@@ -264,7 +273,8 @@ def match_by_llm(line: ExtractedLine, ranked: list[Scored], m: Match) -> bool:
     pick_model = create_model(
         "CatalogPick",
         decision=(Literal["match", "ambiguous", "not_carried"], ...),
-        part_number=(Optional[Literal[numbers]], Field(description="A candidate's part number when decision is match, else null.")),
+        part_number=(Optional[Literal[numbers]],
+                     Field(description="A candidate's part number when decision is match, else null.")),
         certainty=(Literal["high", "medium", "low"], ...),
         reason=(str, ...),
     )
@@ -277,23 +287,26 @@ def match_by_llm(line: ExtractedLine, ranked: list[Scored], m: Match) -> bool:
     try:
         pick, _ = structured_call(system=LLM_SYSTEM, user=user, schema=pick_model, max_tokens=4000)
     except LLMError as exc:
-        m.flags.append("llm_error")
-        m.notes.append(f"LLM fallback failed: {exc}")
+        m.flag("llm_error", f"Automatic matching failed ({exc}); identify the item.")
         m.trace.append(f"llm: error {exc}")
         return False
 
     m.trace.append(f"llm: {pick.decision} {pick.part_number or ''} ({pick.certainty}) - {pick.reason}")
     if pick.decision == "match":
         if pick.part_number not in numbers:   # the schema already forbids this; checked again in code
-            m.flags.append("llm_invalid_choice")
-            m.notes.append("The LLM answered with a part number outside the candidate list; ignored.")
+            m.flag("llm_invalid_choice", "The model answered with a part outside the candidate list; ignored.")
             return False
         m.part_number, m.method = pick.part_number, "llm"
         m.confidence = LLM_CONFIDENCE[pick.certainty]
-        m.notes.append(f"LLM match: {pick.reason}")
+        if pick.certainty != "high":
+            m.conf_reasons.append(f"picked by the LLM with {pick.certainty} certainty")
+        m.info.append(f"Matched by LLM: {pick.reason}")
         return True
-    m.flags.append("not_carried" if pick.decision == "not_carried" else "ambiguous_match")
-    m.notes.append(f"{'Not carried' if pick.decision == 'not_carried' else 'Ambiguous'}: {pick.reason}")
+    if pick.decision == "not_carried":
+        # Keep only the claim about the item; anything after ";" tends to talk about the search results.
+        m.flag("not_carried", pick.reason.split(";")[0].strip().rstrip(".") + ".")
+    else:
+        m.flag("ambiguous_match", pick.reason)
     return False
 
 
@@ -304,15 +317,13 @@ def match_by_llm(line: ExtractedLine, ranked: list[Scored], m: Match) -> bool:
 def apply_replacement(m: Match) -> Product | None:
     product, chain = resolve_replacement(m.part_number)
     if len(chain) > 1 and product is not None and product.is_active:
-        m.flags.append("discontinued_replaced")
-        m.notes.append(f"{chain[0]} is discontinued; replaced by {product.part_number} ({product.description}). "
-                       "Tell the customer about the substitution.")
+        m.flag("discontinued_replaced", f"{chain[0]} is discontinued; quoted its replacement {product.part_number}. "
+                                        "Tell the customer about the substitution.")
         m.trace.append(f"replacement: {' -> '.join(chain)}")
         m.part_number = product.part_number
         return product
     if product is not None and not product.is_active:
-        m.flags.append("discontinued_no_replacement")
-        m.notes.append(f"{product.part_number} is discontinued with no replacement.")
+        m.flag("discontinued_no_replacement", f"{product.part_number} is discontinued with no replacement.")
     return product
 
 
@@ -330,7 +341,7 @@ def convert_unit(line: ExtractedLine, product: Product, m: Match) -> tuple[float
     qty, cust = line.quantity, (line.unit or "").upper() or None
     cat = product.unit
     if "unit_ambiguous" in line.flags:
-        m.notes.append(f"Unit is unclear on the RFQ; catalog sells per {cat}. Confirm before quoting.")
+        m.info.append(f"Catalog sells {product.part_number} per {cat}.")
         return qty, cust
     if cust is None:
         m.trace.append(f"unit: none stated -> catalog unit {cat}")
@@ -339,22 +350,20 @@ def convert_unit(line: ExtractedLine, product: Product, m: Match) -> tuple[float
     if canon == cat:
         return qty, cat
     if canon is None and cust in _CONTAINER_UNITS and cat == "EA":
-        m.notes.append(f"Customer unit {cust} = catalog unit EA (one {cust.lower()} each).")
+        m.info.append(f"Customer unit {cust} quoted as EA (one {cust.lower()} each).")
         m.trace.append(f"unit: {cust} -> EA")
         return qty, "EA"
     n = pack_size(product)
     if canon == "EA" and cat in {"BX", "PK", "CS"} and n:
         if qty is not None and qty % n == 0:
             new_qty = int(qty // n)
-            m.flags.append("unit_converted")
-            m.notes.append(f"Converted {qty:g} EA to {new_qty} {cat} ({cat} of {n}).")
+            m.flag("unit_converted", f"Converted {qty:g} EA to {new_qty} {cat} ({cat} of {n}).")
             m.trace.append(f"unit: {qty:g} EA -> {new_qty} {cat}")
             return new_qty, cat
-        m.flags.append("unit_conversion_not_exact")
-        m.notes.append(f"{qty if qty is not None else '?'} EA is not a whole number of {cat} of {n}; kept as written.")
+        m.flag("unit_conversion_not_exact", f"{qty if qty is not None else '?'} EA is not a whole number of "
+                                            f"{cat} of {n}; quantity kept as written.")
         return qty, cust
-    m.flags.append("unit_mismatch")
-    m.notes.append(f"Customer unit {cust} does not match catalog unit {cat}; quantity kept as written.")
+    m.flag("unit_mismatch", f"Customer unit {cust} does not match catalog unit {cat}; quantity kept as written.")
     return qty, cust
 
 
@@ -376,8 +385,7 @@ def match_line(line: ExtractedLine, use_llm: bool = True) -> tuple[QuoteLine, Ma
             m.trace.append(f"ridgeline part number: {pn} is in the catalog -> 1.0")
             done = True
         else:
-            m.flags.append("unknown_ridgeline_part")
-            m.notes.append(f"{pn} looks like a Ridgeline part number but is not in the catalog.")
+            m.flag("unknown_ridgeline_part", f"{pn} looks like a Ridgeline part number but is not in the catalog.")
             m.trace.append(f"ridgeline part number: {pn} not in the catalog")
     # 2. Cross-reference (a written part number is evidence even when the description is vague)
     if not done:
@@ -388,8 +396,7 @@ def match_line(line: ExtractedLine, use_llm: bool = True) -> tuple[QuoteLine, Ma
             m.trace.append("skipped description/LLM matching: the RFQ does not identify the item "
                            f"({', '.join(sorted(ITEM_UNKNOWN_FLAGS & set(line.flags)))})")
         elif not _content_words(line) and not _line_query(line)[0]:
-            m.flags.append("no_usable_description")
-            m.notes.append("Nothing in the line describes the item; a specialist must identify it.")
+            m.flag("no_usable_description")
             m.trace.append("skipped: no usable description")
         else:
             ranked = score_catalog(line)
@@ -397,14 +404,13 @@ def match_line(line: ExtractedLine, use_llm: bool = True) -> tuple[QuoteLine, Ma
             if not done and use_llm:
                 done = match_by_llm(line, ranked, m)
             if not done and not ({"not_carried", "ambiguous_match", "llm_error"} & set(m.flags)):
-                m.flags.append("no_match")
-                m.notes.append("No catalog item matched; a specialist must identify it.")
+                m.flag("no_match")
 
     quantity, unit = line.quantity, line.unit
     if done and ITEM_VAGUE_FLAGS & set(line.flags) and m.method != "ridgeline_part_number" \
             and m.confidence > ITEM_VAGUE_CAP:
         m.confidence = ITEM_VAGUE_CAP
-        m.notes.append("The RFQ leaves a spec open, so this match is a suggestion to confirm.")
+        m.conf_reasons.append("the RFQ leaves a spec open")
         m.trace.append(f"capped at {ITEM_VAGUE_CAP}: RFQ flagged item_ambiguous")
     if done:
         product = apply_replacement(m)
@@ -413,33 +419,38 @@ def match_line(line: ExtractedLine, use_llm: bool = True) -> tuple[QuoteLine, Ma
                 m.confidence = round(min(m.confidence, 0.9), 2)
             quantity, unit = convert_unit(line, product, m)
 
-    threshold = get_settings().match_confidence_threshold
-    flags = list(dict.fromkeys([f for f in line.flags] + m.flags))
-    needs_review = (
-        line.needs_review
-        or m.part_number is None
-        or (m.confidence is not None and m.confidence < threshold)
-        or bool(REVIEW_FLAGS & set(m.flags))
+    extraction_details = parse_keyed(line.notes)
+    flags, needs_review, note = finalize(
+        flags=list(line.flags) + m.flags,
+        details={**extraction_details, **m.details},
+        info=m.info,
+        part_number=m.part_number,
+        confidence=m.confidence,
+        threshold=get_settings().match_confidence_threshold,
+        conf_reasons=m.conf_reasons,
     )
-    if m.confidence is not None and m.confidence < threshold:
-        m.notes.append(f"Confidence {m.confidence} is below the review threshold {threshold}.")
-    notes = [n for n in line.notes] + m.notes
     return QuoteLine(
         line=line.line, as_written=line.as_written, quantity=quantity, unit=unit,
         ridgeline_part_number=m.part_number, match_method=m.method, confidence=m.confidence,
-        needs_review=needs_review, flags=flags, note=" | ".join(notes) or None,
+        needs_review=needs_review, flags=flags, note=note,
     ), m
+
+
+def stub_line(line: ExtractedLine) -> QuoteLine:
+    """A line extraction could not produce (photo, failed call): passed through for manual entry."""
+    reason = line.notes[0] if line.notes else None   # the reader's / extractor's reason, e.g. "Photo RFQ: ..."
+    flags, _, note = finalize(flags=list(line.flags), details={"stub": reason} if reason else {}, info=[],
+                              part_number=None, confidence=None, threshold=1.0, conf_reasons=[])
+    return QuoteLine(line=line.line, as_written=line.as_written, quantity=None, unit=None,
+                     ridgeline_part_number=None, match_method=None, confidence=None, needs_review=True,
+                     flags=flags, note=note)
 
 
 def match_rfq(extracted: ExtractedRFQ, use_llm: bool = True) -> tuple[QuoteDraft, list[Match]]:
     lines, traces = [], []
     for line in extracted.lines:
         if "stub" in line.flags:
-            lines.append(QuoteLine(
-                line=line.line, as_written=line.as_written, quantity=None, unit=None, ridgeline_part_number=None,
-                match_method=None, confidence=None, needs_review=True, flags=list(line.flags),
-                note=" | ".join(line.notes) or "Not extracted.",
-            ))
+            lines.append(stub_line(line))
             traces.append(Match(trace=["stub: not extracted, nothing to match"]))
             continue
         quote_line, m = match_line(line, use_llm=use_llm)

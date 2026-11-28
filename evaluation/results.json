@@ -1,0 +1,65 @@
+{
+  "threshold": 0.8,
+  "extraction_accuracy": 1.0,
+  "match_precision": 1.0,
+  "match_recall": 1.0,
+  "additional_metrics": {
+    "rfqs_evaluated": 3,
+    "expected_lines": 19,
+    "line_detection_recall": 1.0,
+    "extra_lines": 0,
+    "quantity_accuracy": 1.0,
+    "unit_accuracy": 1.0,
+    "customer_id_accuracy": 1.0,
+    "correct_no_match": "2/2",
+    "match_method_accuracy": 1.0,
+    "expected_flags_present": 1.0,
+    "review_rate": 0.158,
+    "wrong_lines": 0,
+    "wrong_caught_by_review": 0,
+    "wrong_unreviewed": 0,
+    "wrong_unreviewed_lines": [],
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "review_rate": 0.158,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.6,
+        "review_rate": 0.158,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.7,
+        "review_rate": 0.158,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.75,
+        "review_rate": 0.158,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.8,
+        "review_rate": 0.158,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.85,
+        "review_rate": 0.211,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.9,
+        "review_rate": 0.316,
+        "wrong_unreviewed": 0
+      },
+      {
+        "threshold": 0.95,
+        "review_rate": 0.684,
+        "wrong_unreviewed": 0
+      }
+    ]
+  }
+}

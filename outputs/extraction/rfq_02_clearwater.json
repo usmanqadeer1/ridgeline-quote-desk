@@ -14,7 +14,7 @@
   "lines": [
     {
       "line": 1,
-      "as_written": "1 APX-BB-6206ZZ Ball bearing 6206 ZZ shielded 12 EA",
+      "as_written": "APX-BB-6206ZZ Ball bearing 6206 ZZ shielded 12 EA",
       "quantity": 12,
       "unit": "EA",
       "part_number": "APX-BB-6206ZZ",
@@ -26,7 +26,7 @@
     },
     {
       "line": 2,
-      "as_written": "2 APX-VB-B55 V-belt B55 4 EA",
+      "as_written": "APX-VB-B55 V-belt B55 4 EA",
       "quantity": 4,
       "unit": "EA",
       "part_number": "APX-VB-B55",
@@ -38,7 +38,7 @@
     },
     {
       "line": 3,
-      "as_written": "3 APX-HF-JIC08-90 JIC -08 x 1/2 NPT 90 elbow 25 EA",
+      "as_written": "APX-HF-JIC08-90 JIC -08 x 1/2 NPT 90 elbow 25 EA",
       "quantity": 25,
       "unit": "EA",
       "part_number": "APX-HF-JIC08-90",
@@ -50,7 +50,7 @@
     },
     {
       "line": 4,
-      "as_written": "4 APX-FL-HE10 Hyd. return element 10 micron cellulose 6 EA",
+      "as_written": "APX-FL-HE10 Hyd. return element 10 micron cellulose 6 EA",
       "quantity": 6,
       "unit": "EA",
       "part_number": "APX-FL-HE10",
@@ -62,11 +62,11 @@
     },
     {
       "line": 5,
-      "as_written": "5 APX-GL-A4-L Cut resistant glove A4, Large 12 PR",
+      "as_written": "APX-GL-A4-L Cut resistant glove A4, Large 12 PR",
       "quantity": 12,
       "unit": "PR",
       "part_number": "APX-GL-A4-L",
-      "description": "Cut resistant gloves, ANSI cut level A4, size Large",
+      "description": "Cut resistant glove, ANSI cut level A4, size Large",
       "references_line": null,
       "flags": [],
       "needs_review": false,
@@ -74,11 +74,11 @@
     },
     {
       "line": 6,
-      "as_written": "6 APX-BV-SS100 1\" ball valve, 316 SS, full port 3 EA",
+      "as_written": "APX-BV-SS100 1\" ball valve, 316 SS, full port 3 EA",
       "quantity": 3,
       "unit": "EA",
       "part_number": "APX-BV-SS100",
-      "description": "1\" ball valve, 316 stainless steel, full port",
+      "description": "1 inch ball valve, 316 stainless steel, full port",
       "references_line": null,
       "flags": [],
       "needs_review": false,

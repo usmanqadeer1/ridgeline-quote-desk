@@ -15,9 +15,10 @@
       "flags": [
         "unit_ambiguous",
         "item_ambiguous",
-        "needs_human_review"
+        "needs_human_review",
+        "low_confidence"
       ],
-      "note": "unit_ambiguous: Quantity 300 is stated but customer says they usually buy boxes; confirm pieces or boxes. | item_ambiguous: Thread pitch, head type and finish are not stated. | The RFQ leaves a spec open, so this match is a suggestion to confirm. | Unit is unclear on the RFQ; catalog sells per BX. Confirm before quoting. | Confidence 0.6 is below the review threshold 0.8."
+      "note": "Thread pitch (coarse/fine), bolt type and finish are not stated. Quantity 300 is stated but customer says they usually buy boxes; confirm whether 300 pieces or boxes. Catalog sells RL142504 per BX."
     },
     {
       "line": 2,
@@ -32,7 +33,7 @@
         "quantity_vague",
         "needs_human_review"
       ],
-      "note": "quantity_vague: Quantity is given only as 'a few boxes'; confirm number of boxes. | LLM match: Customer wants nitrile gloves, size L, by the box; RL153354 is the only disposable nitrile glove in size L sold per BX (the other size L item is a cut-resistant glove sold per PR)."
+      "note": "Quantity given only as 'a few boxes'; ask for exact number. Matched by LLM: Disposable nitrile gloves, size large, sold per box; unit BX rules out the cut-resistant coated gloves sold per pair."
     },
     {
       "line": 3,
@@ -44,12 +45,11 @@
       "confidence": null,
       "needs_review": true,
       "flags": [
-        "unit_missing",
         "item_ambiguous",
         "needs_human_review",
         "ambiguous_match"
       ],
-      "note": "unit_missing: No unit of measure stated. | item_ambiguous: Only a part number is given with no description; customer accepts an equivalent, so the product must be identified. | Ambiguous: The customer gave only an unknown part number NF-778812 with no item type, size, or spec, so it cannot be tied to any one of the ten bearing candidates (6201-6205, 2RS or ZZ); ask the customer what NF-778812 is or for its specs."
+      "note": "Request gives only an unrecognized part number NF-778812 with no item type, size or spec; need the item description to choose among the ball bearings. Part number has no description; equivalent substitute requested, so the product must be identified."
     },
     {
       "line": 4,
@@ -61,11 +61,11 @@
       "confidence": 0.6,
       "needs_review": true,
       "flags": [
-        "unit_missing",
         "item_ambiguous",
-        "needs_human_review"
+        "needs_human_review",
+        "low_confidence"
       ],
-      "note": "unit_missing: No unit of measure stated. | item_ambiguous: Seal type (shielded vs rubber sealed, 2RS) is not specified. | The RFQ leaves a spec open, so this match is a suggestion to confirm. | Confidence 0.6 is below the review threshold 0.8."
+      "note": "Sealed type not specified (single or double seal, 2RS vs ZZ). Match confidence 0.60 is below 0.8 (the RFQ leaves a spec open)."
     },
     {
       "line": 5,
@@ -77,12 +77,11 @@
       "confidence": null,
       "needs_review": true,
       "flags": [
-        "unit_missing",
         "item_ambiguous",
         "needs_human_review",
         "not_carried"
       ],
-      "note": "unit_missing: No unit of measure stated. | item_ambiguous: Tire type (pneumatic, cushion, solid) is not specified. | Not carried: The candidates are only O-rings and hex nuts; none is a forklift tire, so the 18x7-8 forklift tires are not carried."
+      "note": "Ridgeline does not stock forklift tires; no 18x7-8 tire is available in the catalog. Tire type (pneumatic or solid, cushion) is not stated."
     },
     {
       "line": 6,
@@ -95,10 +94,9 @@
       "needs_review": true,
       "flags": [
         "quantity_missing",
-        "unit_missing",
         "needs_human_review"
       ],
-      "note": "quantity_missing: No quantity stated; 214 is the O-ring dash size. | unit_missing: No unit of measure stated."
+      "note": "No quantity stated."
     }
   ],
   "non_item_rows": []

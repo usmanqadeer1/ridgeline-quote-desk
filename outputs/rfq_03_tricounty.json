@@ -13,7 +13,7 @@
       "confidence": 0.9,
       "needs_review": false,
       "flags": [],
-      "note": "Cross-reference last verified 2022-11-09 (over 3 years ago)."
+      "note": null
     },
     {
       "line": 2,
@@ -36,10 +36,8 @@
       "match_method": "description",
       "confidence": 0.85,
       "needs_review": false,
-      "flags": [
-        "references_other_line"
-      ],
-      "note": "references_other_line: Copies spec from the 1\" brass ball valve line (line 2) with size changed to 1/2\"; no part number written."
+      "flags": [],
+      "note": "Copies spec from the 1\" brass full port ball valve line with size changed to 1/2\"; the notes say 'line 2' which is the 1\" valve row."
     },
     {
       "line": 4,
@@ -51,7 +49,7 @@
       "confidence": 0.9,
       "needs_review": false,
       "flags": [],
-      "note": "Cross-reference last verified 2023-02-14 (over 3 years ago)."
+      "note": null
     },
     {
       "line": 5,
@@ -62,10 +60,8 @@
       "match_method": "cross_reference",
       "confidence": 0.8,
       "needs_review": false,
-      "flags": [
-        "xref_note"
-      ],
-      "note": "Cross-reference note: \"check thickness\". | Cross-reference last verified 2022-11-09 (over 3 years ago)."
+      "flags": [],
+      "note": "Cross-reference sheet says \"check thickness\" for NF-118204 -> RL124050."
     },
     {
       "line": 6,
@@ -77,7 +73,7 @@
       "confidence": 0.9,
       "needs_review": false,
       "flags": [],
-      "note": "Cross-reference last verified 2023-02-14 (over 3 years ago). | Customer unit PAIL = catalog unit EA (one pail each)."
+      "note": "Customer unit PAIL quoted as EA (one pail each)."
     },
     {
       "line": 7,
@@ -103,7 +99,7 @@
       "flags": [
         "not_carried"
       ],
-      "note": "Not carried: The request is for a chlorine residual test kit, but all candidates are deep groove ball bearings, so none is the same product."
+      "note": "Ridgeline does not stock chlorine residual test kits."
     }
   ],
   "non_item_rows": [

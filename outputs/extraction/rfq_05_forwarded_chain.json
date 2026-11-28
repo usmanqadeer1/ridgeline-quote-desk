@@ -14,7 +14,7 @@
   "lines": [
     {
       "line": 1,
-      "as_written": "- 3 HP TEFC motor, 1800 rpm, 3 phase - qty 2",
+      "as_written": "3 HP TEFC motor, 1800 rpm, 3 phase - qty 2",
       "quantity": 2,
       "unit": null,
       "part_number": null,
@@ -26,17 +26,17 @@
       ],
       "needs_review": false,
       "notes": [
-        "changed_later_in_thread: Rick's later message changed the motor from 3 HP to 5 HP; quantity 2 unchanged.",
-        "unit_missing: No unit stated for the motor quantity."
+        "changed_later_in_thread: Rick changed the motor from 3 HP to 5 HP; quantity 2 unchanged.",
+        "unit_missing: No unit of measure stated for the motors."
       ]
     },
     {
       "line": 2,
-      "as_written": "- 2\" flange gaskets 150# - qty 20",
+      "as_written": "2\" flange gaskets 150# - qty 20",
       "quantity": 40,
       "unit": null,
       "part_number": null,
-      "description": "2 inch flange gaskets, 150# class",
+      "description": "2\" flange gaskets, 150# pressure class",
       "references_line": null,
       "flags": [
         "changed_later_in_thread",
@@ -44,17 +44,17 @@
       ],
       "needs_review": false,
       "notes": [
-        "changed_later_in_thread: Rick's later message raised the gasket quantity from 20 to 40.",
-        "unit_missing: No unit stated for the gasket quantity."
+        "changed_later_in_thread: Rick increased gasket quantity from 20 to 40.",
+        "unit_missing: No unit of measure stated for the gaskets."
       ]
     },
     {
       "line": 3,
-      "as_written": "- food grade grease cartridges - 3 cases",
+      "as_written": "food grade grease cartridges - 3 cases",
       "quantity": 3,
       "unit": "CS",
       "part_number": null,
-      "description": "food grade grease cartridges",
+      "description": "Food grade grease cartridges",
       "references_line": null,
       "flags": [],
       "needs_review": false,

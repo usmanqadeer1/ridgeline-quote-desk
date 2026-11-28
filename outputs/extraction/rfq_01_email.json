@@ -18,7 +18,7 @@
       "quantity": 20,
       "unit": "EA",
       "part_number": null,
-      "description": "6204-2RS bearings",
+      "description": "6204-2RS sealed ball bearings",
       "references_line": null,
       "flags": [],
       "needs_review": false,
@@ -46,7 +46,7 @@
       "quantity": 3,
       "unit": null,
       "part_number": "RL159429",
-      "description": "Item with Ridgeline part number RL159429; no description given in the document",
+      "description": "Item with Ridgeline part number RL159429; no description given",
       "references_line": null,
       "flags": [
         "unit_missing"
@@ -82,7 +82,7 @@
       ],
       "needs_review": true,
       "notes": [
-        "depends_on_external_info: Grease type and spec depend on the customer's last order, which is not in the document."
+        "depends_on_external_info: Refers to the grease cartridges from the last order; the product is not specified in this document."
       ]
     }
   ],
